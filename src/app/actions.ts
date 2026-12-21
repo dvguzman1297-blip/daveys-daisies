@@ -77,7 +77,7 @@ export async function lookupYouTube(link: unknown): Promise<LookupYouTubeResult>
 /**
  * Called when the recipient taps the envelope. Not on page load: chat apps and
  * email scanners fetch links too, and that isn't someone opening the letter.
- * No rate limit: it's a single write that only ever applies once per bouquet.
+ * No rate limit: it's one small update to a row whose unguessable id you already need.
  */
 export async function recordOpen(id: unknown, hasTouch: unknown): Promise<void> {
   if (typeof id !== "string") return;

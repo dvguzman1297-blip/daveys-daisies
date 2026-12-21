@@ -171,7 +171,7 @@ export const getBouquet = cache(async (id: string): Promise<BouquetRecord | null
   return bouquet as BouquetRecord;
 });
 
-/** Records the first opening only; later ones leave the row as it is. */
+/** Keeps the latest opening only: each one overwrites the one before. */
 export async function markOpened(id: string, device: DeviceKind): Promise<void> {
   // Nothing reads this back in the dev memory store, so there's nothing to keep.
   if (!UUID_RE.test(id) || shouldUseMemoryStore()) return;
@@ -180,7 +180,6 @@ export async function markOpened(id: string, device: DeviceKind): Promise<void> 
     .schema(DB_SCHEMA)
     .from("bouquets")
     .update({ opened_at: new Date().toISOString(), opened_device: device })
-    .eq("id", id)
-    .is("opened_at", null);
+    .eq("id", id);
   if (error) throw new Error(`Failed to record opening: ${error.message}`);
 }
