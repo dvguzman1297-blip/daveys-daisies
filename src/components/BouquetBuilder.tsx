@@ -7,6 +7,7 @@ import { createBouquet } from "@/app/actions";
 import { totalFlowers } from "@/lib/arrangement";
 import { getMusic } from "@/lib/catalog";
 import { normalizeEmail } from "@/lib/email/address";
+import { rememberOwnBouquet } from "@/lib/own-bouquets";
 import { uploadVoice } from "@/lib/voice-upload";
 import { formatTime } from "@/lib/youtube";
 import { builderReducer, initialBuilderState, signatureOf, validateLetter } from "@/lib/builder-state";
@@ -104,6 +105,7 @@ export function BouquetBuilder({ initialAnonymous = false }: { initialAnonymous?
         voice,
       });
       if (res.ok) {
+        rememberOwnBouquet(res.id);
         setEmailOutcome(res.email ?? null);
         setSavedId(res.id);
         setShareOpen(true);

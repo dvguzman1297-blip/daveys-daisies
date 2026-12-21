@@ -5,7 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Download, Flower2, Loader2, MailOpen, Music, Volume2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { recordOpen } from "@/app/actions";
 import { getMusic, isMusicTrackId } from "@/lib/catalog";
+import { isOwnBouquet } from "@/lib/own-bouquets";
 import type { BouquetRecord } from "@/types/bouquet";
 import { BouquetCanvas } from "./BouquetCanvas";
 import { LetterCard } from "./LetterCard";
@@ -79,6 +81,9 @@ export function RecipientView({
     // Opening the envelope is the user gesture that lets the browser start audio.
     music.start();
     startYouTube.current?.();
+    if (!isOwnBouquet(bouquet.id)) {
+      recordOpen(bouquet.id, navigator.maxTouchPoints > 1).catch(() => {});
+    }
     setTimeout(() => {
       confetti({
         particleCount: 60,

@@ -162,6 +162,9 @@ export interface BouquetRecord {
   voice_seconds: number | null;
 }
 
+/** Stored in `bouquets.opened_device`. */
+export type DeviceKind = "mobile" | "tablet" | "desktop" | "other";
+
 /** What happened when we tried to email the recipient. */
 export type EmailOutcome =
   | { status: "sent"; to: string }

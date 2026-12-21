@@ -16,7 +16,7 @@ import { rememberRecipientInMemory } from "@/lib/email/store";
 import { DB_SCHEMA, getSupabase, isSupabaseConfigured } from "@/lib/supabase/server";
 import { MAX_VOICE_SECONDS, VOICE_PATH_RE } from "@/lib/voice";
 import { MAX_VIDEO_SECONDS, isYouTubeId } from "@/lib/youtube";
-import type { BouquetFlower, BouquetRecord, CreateBouquetInput } from "@/types/bouquet";
+import type { BouquetFlower, BouquetRecord, CreateBouquetInput, DeviceKind } from "@/types/bouquet";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -170,3 +170,17 @@ export const getBouquet = cache(async (id: string): Promise<BouquetRecord | null
   void _reported;
   return bouquet as BouquetRecord;
 });
+
+/** Records the first opening only; later ones leave the row as it is. */
+export async function markOpened(id: string, device: DeviceKind): Promise<void> {
+  // Nothing reads this back in the dev memory store, so there's nothing to keep.
+  if (!UUID_RE.test(id) || shouldUseMemoryStore()) return;
+
+  const { error } = await getSupabase()
+    .schema(DB_SCHEMA)
+    .from("bouquets")
+    .update({ opened_at: new Date().toISOString(), opened_device: device })
+    .eq("id", id)
+    .is("opened_at", null);
+  if (error) throw new Error(`Failed to record opening: ${error.message}`);
+}

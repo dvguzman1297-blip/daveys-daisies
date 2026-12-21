@@ -1,12 +1,14 @@
 "use server";
 
-import { insertBouquet, validateBouquet } from "@/lib/bouquets";
+import { headers } from "next/headers";
+import { userAgent } from "next/server";
+import { insertBouquet, markOpened, validateBouquet } from "@/lib/bouquets";
 import { sendBouquetEmail } from "@/lib/email/send";
 import { RATE_LIMITED_MESSAGE, checkRateLimit } from "@/lib/rate-limit";
 import { voiceExists } from "@/lib/voice-storage";
 import { parseYouTubeId } from "@/lib/youtube";
 import { fetchYouTubeInfo } from "@/lib/youtube-oembed";
-import type { CreateBouquetInput, CreateBouquetResult, EmailOutcome } from "@/types/bouquet";
+import type { CreateBouquetInput, CreateBouquetResult, DeviceKind, EmailOutcome } from "@/types/bouquet";
 
 const UNPLAYABLE = "We couldn't find that video, or its owner doesn't allow it to play on other sites. Try another link.";
 
@@ -70,4 +72,25 @@ export async function lookupYouTube(link: unknown): Promise<LookupYouTubeResult>
   const info = await fetchYouTubeInfo(videoId);
   if (!info) return { ok: false, error: UNPLAYABLE };
   return { ok: true, videoId, ...info };
+}
+
+/**
+ * Called when the recipient taps the envelope. Not on page load: chat apps and
+ * email scanners fetch links too, and that isn't someone opening the letter.
+ * No rate limit: it's a single write that only ever applies once per bouquet.
+ */
+export async function recordOpen(id: unknown, hasTouch: unknown): Promise<void> {
+  if (typeof id !== "string") return;
+  try {
+    const { device, os } = userAgent({ headers: await headers() });
+    let kind: DeviceKind = "desktop";
+    if (device.type === "mobile" || device.type === "tablet") kind = device.type;
+    else if (device.type) kind = "other";
+    // iPadOS Safari introduces itself as a Mac; the touchscreen gives it away.
+    else if (os.name === "Mac OS" && hasTouch === true) kind = "tablet";
+    await markOpened(id, kind);
+  } catch (err) {
+    // Never let bookkeeping get in the way of the recipient's letter.
+    console.error(err);
+  }
 }
