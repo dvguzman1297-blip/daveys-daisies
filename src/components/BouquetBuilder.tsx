@@ -331,6 +331,9 @@ export function BouquetBuilder({ initialAnonymous = false }: { initialAnonymous?
         open={shareOpen && !!shareUrl}
         url={shareUrl}
         recipientName={state.letter.to.trim()}
+        senderName={signatureOf(state.letter)}
+        flowers={state.flowers}
+        vase={state.vase}
         email={emailOutcome}
         onClose={() => setShareOpen(false)}
       />

@@ -81,7 +81,7 @@ export function BouquetCanvas({
         aria-label={describe(flowers, vase)}
       >
         <FlowerSpriteDefs prefix={spritePrefix} ids={flowerKinds} />
-        <VaseBack style={vase} />
+        <VaseBack style={vase} size={stems.length} />
 
         {/* Foliage sprigs (behind the flower stems) */}
         <AnimatePresence>
@@ -196,7 +196,7 @@ export function BouquetCanvas({
           })}
         </AnimatePresence>
 
-        <VaseFront style={vase} />
+        <VaseFront style={vase} size={stems.length} />
       </svg>
 
       {editable && stems.length === 0 && (

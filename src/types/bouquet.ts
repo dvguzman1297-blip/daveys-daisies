@@ -12,9 +12,25 @@ export type FlowerId =
   | "peony"
   | "poppy"
   | "hydrangea"
-  | "aster";
+  | "aster"
+  | "poinsettia"
+  | "holly"
+  | "pine";
 
-export type VaseStyle = "glass" | "ribbon" | "kraft" | "newspaper" | "tissue" | "mason" | "pitcher" | "basket";
+export type VaseStyle =
+  | "glass"
+  | "ribbon"
+  | "kraft"
+  | "newspaper"
+  | "tissue"
+  | "petal"
+  | "noir"
+  | "floral"
+  | "linen"
+  | "evergreen"
+  | "mason"
+  | "pitcher"
+  | "basket";
 
 export type LetterTheme = "parchment" | "blush" | "midnight";
 

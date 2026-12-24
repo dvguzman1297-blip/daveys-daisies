@@ -61,10 +61,16 @@ const FLOWER_SIZE: Record<FlowerId, number> = {
   poppy: 1,
   hydrangea: 1.15,
   aster: 0.85,
+  poinsettia: 1.15,
+  holly: 0.9,
+  pine: 1.05,
 };
 
-/** The dome is an ellipse whose size grows with the number of flowers. */
-function domeFor(n: number) {
+/**
+ * The dome is an ellipse whose size grows with the number of flowers. Exported
+ * so a paper wrap can be cut to fit the bouquet it holds.
+ */
+export function domeFor(n: number) {
   const rx = 55 + 21 * Math.sqrt(Math.max(n, 1));
   const ry = rx * 0.72;
   return { cx: CANVAS.stemBaseX, cy: DOME_BOTTOM_Y - ry, rx, ry };

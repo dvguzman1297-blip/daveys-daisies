@@ -2,29 +2,106 @@
 
 import confetti from "canvas-confetti";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Copy, ExternalLink, MessageCircle, Send, Share2, X } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  Loader2,
+  Mail,
+  MessageCircle,
+  RectangleHorizontal,
+  RectangleVertical,
+  Send,
+  Share2,
+  X,
+} from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
-import type { EmailOutcome } from "@/types/bouquet";
+import { downloadBlob, renderPostcard, type PostcardOrientation } from "@/lib/keepsake";
+import type { BouquetFlower, EmailOutcome, VaseStyle } from "@/types/bouquet";
 
 interface ShareModalProps {
   open: boolean;
   url: string;
   recipientName: string;
+  /** How the letter is signed: already the nickname when sending anonymously. */
+  senderName: string;
+  /** The bouquet, drawn onto the shareable postcard. */
+  flowers: BouquetFlower[];
+  vase: VaseStyle;
   /** What happened when we tried to email the recipient, if the sender asked us to. */
   email?: EmailOutcome | null;
   onClose: () => void;
 }
 
+type Postcard = { file: File; src: string } | { failed: true };
+
+const ORIENTATIONS: { id: PostcardOrientation; label: string; icon: typeof RectangleVertical }[] = [
+  { id: "portrait", label: "Portrait", icon: RectangleVertical },
+  { id: "landscape", label: "Landscape", icon: RectangleHorizontal },
+];
+
 const PETAL_COLORS = ["#f3bfc8", "#fbe49e", "#b9cbb0", "#ffffff", "#e48a9b"];
 
-export function ShareModal({ open, url, recipientName, email, onClose }: ShareModalProps) {
+export function ShareModal({ open, url, recipientName, senderName, flowers, vase, email, onClose }: ShareModalProps) {
   const [copied, setCopied] = useState(false);
+  // Portrait first: most people share from, and look at, a phone.
+  const [orientation, setOrientation] = useState<PostcardOrientation>("portrait");
+  const [postcards, setPostcards] = useState<Record<string, Postcard>>({});
+  const madeUrls = useRef<string[]>([]);
   const closeRef = useRef<HTMLButtonElement>(null);
   // The modal only renders after a client interaction, so reading navigator here is hydration-safe.
   const canNativeShare = typeof navigator !== "undefined" && "share" in navigator;
 
   const text = `I made a bouquet for you, ${recipientName} 💐`;
+
+  // Postcards are drawn as soon as the modal opens (the one on show first, then the other
+  // orientation), so one is ready when tapped: browsers, Safari especially, only open the
+  // share sheet straight after a tap, not after a wait.
+  const bouquetKey = `${url}|${recipientName}|${senderName}|${vase}|${flowers.map((f) => `${f.id}:${f.count}`).join()}`;
+  const keyFor = (o: PostcardOrientation) => `${bouquetKey}|${o}`;
+  const pending = [orientation, orientation === "portrait" ? "landscape" : "portrait"].find(
+    (o) => !postcards[`${bouquetKey}|${o}`],
+  ) as PostcardOrientation | undefined;
+  useEffect(() => {
+    if (!open || !url || !pending) return;
+    let cancelled = false;
+    const key = `${bouquetKey}|${pending}`;
+    renderPostcard({ flowers, vase, to: recipientName, from: senderName, url, orientation: pending })
+      .then((blob) => {
+        if (cancelled) return;
+        const src = URL.createObjectURL(blob);
+        madeUrls.current.push(src);
+        const name = recipientName.trim().replace(/[^\w-]+/g, "-") || "you";
+        const file = new File([blob], `a-bouquet-for-${name}-${pending}.png`, { type: "image/png" });
+        setPostcards((all) => ({ ...all, [key]: { file, src } }));
+      })
+      .catch(() => {
+        if (!cancelled) setPostcards((all) => ({ ...all, [key]: { failed: true } }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, url, recipientName, senderName, vase, flowers, bouquetKey, pending]);
+  useEffect(() => () => madeUrls.current.forEach((u) => URL.revokeObjectURL(u)), []);
+  const card = postcards[keyFor(orientation)];
+  const ready = card && "file" in card ? card : null;
+  // Phones can hand an image to WhatsApp, Messages and the like; desktops get a download instead.
+  const canShareFiles =
+    typeof navigator !== "undefined" &&
+    typeof navigator.canShare === "function" &&
+    navigator.canShare({ files: [new File([""], "postcard.png", { type: "image/png" })] });
+
+  const sharePostcard = async () => {
+    if (!ready) return;
+    if (canShareFiles) {
+      // The QR code on the card carries the link, in case the app the card goes to drops the text.
+      await navigator.share({ files: [ready.file], title: "A bouquet for you", text: `${text} ${url}` }).catch(() => {});
+    } else {
+      downloadBlob(ready.file, ready.file.name);
+    }
+  };
   const enc = encodeURIComponent;
   const fbAppId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID;
   const links = [
@@ -192,7 +269,64 @@ export function ShareModal({ open, url, recipientName, email, onClose }: ShareMo
               </button>
             )}
 
-            <div className="mt-6 flex items-center gap-4 rounded-2xl bg-white p-4">
+            <div className="mt-6 rounded-2xl bg-white p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-bold text-ink">Share as a postcard</p>
+                <div role="radiogroup" aria-label="Postcard shape" className="inline-flex rounded-full bg-sage-100 p-1">
+                  {ORIENTATIONS.map(({ id, label, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={orientation === id}
+                      onClick={() => setOrientation(id)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-sage-500 ${
+                        orientation === id ? "bg-white text-sage-700 shadow-sm" : "text-ink-soft hover:text-ink"
+                      }`}
+                    >
+                      <Icon className="size-3.5" aria-hidden="true" />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="relative mt-3 h-72 overflow-hidden rounded-xl bg-[#f1ebe0]">
+                {ready ? (
+                  // A blob URL: next/image can't optimise it, and it's already the exact image being shared.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={ready.src}
+                    alt={`${orientation === "portrait" ? "Portrait" : "Landscape"} postcard preview: your bouquet with a QR code that opens it`}
+                    className="absolute inset-0 size-full object-contain p-2 drop-shadow-md"
+                  />
+                ) : (
+                  <div className="grid size-full place-items-center text-sm text-ink-soft">
+                    {card ? (
+                      "We couldn't make the postcard. You can still share the link."
+                    ) : (
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                        Making your postcard…
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={sharePostcard}
+                disabled={!ready}
+                className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blush-700 py-2.5 text-sm font-bold text-white transition hover:bg-blush-700/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blush-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {canShareFiles ? <Mail className="size-4" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
+                {canShareFiles ? "Share as a postcard" : "Download postcard"}
+              </button>
+              <p className="mt-2 text-center text-xs text-ink-soft">
+                Your bouquet with a short caption and a QR code that opens it. Your letter stays private, behind the link.
+              </p>
+            </div>
+
+            <div className="mt-4 flex items-center gap-4 rounded-2xl bg-white p-4">
               <QRCodeSVG
                 value={url}
                 size={112}

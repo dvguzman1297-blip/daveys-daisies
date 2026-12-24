@@ -31,9 +31,51 @@ export const FLOWERS: FlowerDefinition[] = [
   { id: "peony", name: "Peony", meaning: "Romance & good fortune" },
   { id: "poppy", name: "Poppy", meaning: "Remembrance & imagination" },
   { id: "hydrangea", name: "Hydrangea", meaning: "Heartfelt gratitude" },
+  { id: "poinsettia", name: "Poinsettia", meaning: "Good cheer & success" },
+  { id: "holly", name: "Holly", meaning: "Joy & goodwill" },
+  { id: "pine", name: "Winter Pine", meaning: "Hope & endurance" },
 ];
 
 export const PRESETS: BouquetPreset[] = [
+  // Christmas
+  {
+    id: "christmas-eve",
+    name: "Christmas Eve",
+    description: "Burgundy dahlias and poinsettias with holly, winter pine and a dusting of baby's breath, in evergreen paper and tartan",
+    vase: "evergreen",
+    flowers: [
+      { id: "dahlia", count: 3 },
+      { id: "poinsettia", count: 3 },
+      { id: "holly", count: 3 },
+      { id: "pine", count: 3 },
+      { id: "babys-breath", count: 3 },
+    ],
+  },
+  {
+    id: "silent-night",
+    name: "Silent Night",
+    description: "Snow-white asters and baby's breath with frosted pine and holly, in black and gold",
+    vase: "noir",
+    flowers: [
+      { id: "aster", count: 5 },
+      { id: "pine", count: 3 },
+      { id: "holly", count: 3 },
+      { id: "babys-breath", count: 3 },
+    ],
+  },
+  {
+    id: "merry-and-bright",
+    name: "Merry & Bright",
+    description: "Poinsettias, holly berries and pine, tied in kraft paper",
+    vase: "kraft",
+    flowers: [
+      { id: "poinsettia", count: 4 },
+      { id: "holly", count: 3 },
+      { id: "pine", count: 3 },
+      { id: "babys-breath", count: 2 },
+    ],
+  },
+
   // Autumn
   {
     id: "autumn-in-december",
@@ -247,6 +289,11 @@ export const VASES: VaseDefinition[] = [
   { id: "kraft", name: "Kraft Paper" },
   { id: "newspaper", name: "Newspaper Wrap" },
   { id: "tissue", name: "Lilac Tissue" },
+  { id: "petal", name: "Petal Layers" },
+  { id: "noir", name: "Midnight & Gold" },
+  { id: "floral", name: "Garden Print" },
+  { id: "linen", name: "Linen & Lace" },
+  { id: "evergreen", name: "Evergreen & Plaid" },
   { id: "mason", name: "Mason Jar" },
   { id: "pitcher", name: "Ceramic Pitcher" },
   { id: "basket", name: "Woven Basket" },

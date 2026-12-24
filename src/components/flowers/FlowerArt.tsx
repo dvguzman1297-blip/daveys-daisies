@@ -554,6 +554,143 @@ function Hydrangea() {
   );
 }
 
+/* ---------- Christmas ---------- */
+
+function Poinsettia() {
+  // The red "petals" are bracts: pointed, veined leaves, over a few dark green ones.
+  const bract = "M0 -4 C 7 -10, 9.5 -24, 0.6 -39 C 0.2 -39.6, -0.2 -39.6, -0.6 -39 C -9.5 -24, -7 -10, 0 -4 Z";
+  const leaf = "M0 -6 C 9 -14, 11 -30, 0.6 -44 C 0.2 -44.6, -0.2 -44.6, -0.6 -44 C -11 -30, -9 -14, 0 -6 Z";
+  const veins = "M0 -7 L 0 -35 M0 -15 L 4.2 -21 M0 -15 L -4.2 -21 M0 -23 L 3.6 -28.5 M0 -23 L -3.6 -28.5";
+  const rand = rng(1501);
+  // The true flowers: a tight cluster of tiny green-gold buds, each with a drop of red.
+  const buds = range(7).map((i) => {
+    const r = i === 0 ? 0 : 3.2 + (i % 2) * 0.8;
+    const a = i * 1.05 + 0.4;
+    return { x: round(Math.cos(a) * r), y: round(Math.sin(a) * r), r: round(1.5 + rand() * 0.5) };
+  });
+  return (
+    <g>
+      <Ring d={leaf} n={5} fill="url(#poinsettia-leaf)" stroke="#1c3d24" sw={0.4} seed={1502} off={18} jr={8} jl={0.1} jw={0.12} jk={6} shade={0.08} vein="M0 -8 L 0 -40" veinColor="#9fc49a" />
+      <Ring
+        d={bract} n={6} fill="url(#poinsettia-bract)" stroke="#7a0d1d" sw={0.45} seed={1503}
+        jr={6} jl={0.1} jw={0.12} jk={8} shade={0.1} vein={veins} veinColor="#5e0814"
+        rim="M-4.5 -14 C -6 -22, -4 -31, -1 -36" rimColor="#ff8a8f"
+      />
+      <Ring
+        d={bract} n={6} fill="url(#poinsettia-bract-inner)" stroke="#8c1222" sw={0.45} seed={1504} off={30} s={0.62}
+        jr={8} jl={0.12} jw={0.12} jk={8} shade={0.1} vein="M0 -7 L 0 -34" veinColor="#5e0814"
+        rim="M-4.5 -14 C -6 -22, -4 -31, -1 -36" rimColor="#ff9da0"
+      />
+      <circle r={6.5} fill="#4a0711" opacity={0.45} />
+      <g filter="url(#petal-shadow-sm)">
+        {buds.map((b, i) => (
+          <g key={i}>
+            <circle cx={b.x} cy={b.y} r={b.r} fill="url(#poinsettia-bud)" stroke="#5d7a22" strokeWidth={0.3} />
+            <circle cx={round(b.x - b.r * 0.3)} cy={round(b.y - b.r * 0.3)} r={round(b.r * 0.35)} fill="#fff7a0" opacity={0.7} />
+            <circle cx={round(b.x + b.r * 0.35)} cy={round(b.y - b.r * 0.55)} r={0.45} fill="#d61d2a" />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function Holly() {
+  // Holly's wavy edge comes to a small point at every lobe.
+  const leaf =
+    "M0 -2 C 3 -4, 7.5 -6, 5.8 -10.5 C 9.5 -11.5, 10.5 -15.5, 7.8 -18.5 C 11.5 -20.5, 11.5 -24.5, 7.2 -27.5 C 8.2 -31.5, 5 -35, 0 -39 C -5 -35, -8.2 -31.5, -7.2 -27.5 C -11.5 -24.5, -11.5 -20.5, -7.8 -18.5 C -10.5 -15.5, -9.5 -11.5, -5.8 -10.5 C -7.5 -6, -3 -4, 0 -2 Z";
+  const berries: [number, number, number][] = [
+    [-6.5, 4.5, 3.8],
+    [6, 3.2, 3.6],
+    [-4, -2.2, 4.4],
+    [3.6, -3.6, 4.2],
+    [0.4, 3.2, 4.6],
+  ];
+  return (
+    <g>
+      <Ring
+        d={leaf} n={5} fill="url(#holly-leaf)" stroke="#143520" sw={0.5} seed={1601} off={-18}
+        jr={14} jl={0.12} jw={0.1} jk={10} shade={0.1} vein="M0 -4 L 0 -35" veinColor="#a9d19c"
+        rim="M-3.5 -9 C -5.5 -18, -4.5 -28, -1 -35" rimColor="#ffffff"
+      />
+      <g filter="url(#petal-shadow-sm)">
+        {berries.map(([x, y, r]) => (
+          <g key={`${x}-${y}`}>
+            <circle cx={x} cy={y} r={r} fill="url(#holly-berry)" stroke="#6a0610" strokeWidth={0.35} />
+            <circle cx={round(x + r * 0.42)} cy={round(y + r * 0.42)} r={0.55} fill="#2a0a06" opacity={0.7} />
+            <ellipse cx={round(x - r * 0.35)} cy={round(y - r * 0.38)} rx={round(r * 0.32)} ry={round(r * 0.22)} fill="#ffffff" opacity={0.75} transform={`rotate(-35 ${round(x - r * 0.35)} ${round(y - r * 0.38)})`} />
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function Pine() {
+  const rand = rng(1701);
+  // Fir twigs fanning up from the stem, each lined with short needles on both sides.
+  const twigs = [
+    { a: -62, len: 24 },
+    { a: 54, len: 24 },
+    { a: -34, len: 34 },
+    { a: 26, len: 33 },
+    { a: -4, len: 40 },
+  ];
+  const sprays = twigs.map(({ a, len }, ti) => {
+    const rad = (a * Math.PI) / 180;
+    const dx = Math.sin(rad);
+    const dy = -Math.cos(rad);
+    let dark = "";
+    let light = "";
+    let frost = "";
+    for (let d = 4; d <= len; d += 2.3) {
+      const t = d / len;
+      const px = dx * d;
+      const py = dy * d;
+      for (const side of [-1, 1]) {
+        const na = rad + side * (0.85 + (rand() - 0.5) * 0.25);
+        const nl = (8.5 * (1 - 0.5 * t) + rand() * 1.5) * (ti < 2 ? 0.85 : 1);
+        const ex = px + Math.sin(na) * nl;
+        const ey = py - Math.cos(na) * nl;
+        dark += `M${round(px)} ${round(py)} L ${round(ex)} ${round(ey)} `;
+        light += `M${round(px + (ex - px) * 0.25)} ${round(py + (ey - py) * 0.25)} L ${round(ex)} ${round(ey)} `;
+        if (rand() < 0.22) frost += `M${round(px + (ex - px) * 0.7)} ${round(py + (ey - py) * 0.7)} L ${round(ex)} ${round(ey)} `;
+      }
+    }
+    // the tip carries on a little past the last needles
+    const tip = `M0 0 L ${round(dx * (len + 3))} ${round(dy * (len + 3))}`;
+    return { key: a, dark, light, frost, tip };
+  });
+  const scales = range(5);
+  return (
+    <g>
+      {sprays.map((s) => (
+        <g key={s.key} filter="url(#petal-shadow-sm)">
+          <path d={s.tip} stroke="#6b4a2b" strokeWidth={1.3} strokeLinecap="round" />
+          <path d={s.dark} stroke="#2c5638" strokeWidth={1.35} strokeLinecap="round" />
+          <path d={s.light} stroke="#5d8f60" strokeWidth={0.6} strokeLinecap="round" opacity={0.85} />
+          <path d={s.frost} stroke="#f4f8f6" strokeWidth={1.1} strokeLinecap="round" opacity={0.85} />
+        </g>
+      ))}
+      {/* a small pinecone tucked in at the base */}
+      <g transform="translate(4 3) rotate(-18)" filter="url(#petal-shadow-sm)">
+        <ellipse rx={6} ry={9} fill="url(#pinecone)" stroke="#3e2410" strokeWidth={0.5} />
+        {scales.map((i) => {
+          const y = -6 + i * 3;
+          const w = round(5.4 - Math.abs(i - 2) * 0.9);
+          return (
+            <g key={i}>
+              <path d={`M${-w} ${y} Q 0 ${y + 3} ${w} ${y}`} fill="none" stroke="#3e2410" strokeWidth={0.7} />
+              <path d={`M${round(-w * 0.8)} ${y + 0.9} Q 0 ${y + 3.4} ${round(w * 0.8)} ${y + 0.9}`} fill="none" stroke="#c48b52" strokeWidth={0.45} opacity={0.7} />
+            </g>
+          );
+        })}
+        <ellipse cx={-2} cy={-3} rx={1.6} ry={3} fill="#e0b07a" opacity={0.3} />
+      </g>
+    </g>
+  );
+}
+
 const ART: Record<FlowerId, () => React.JSX.Element> = {
   daisy: Daisy,
   sunflower: Sunflower,
@@ -569,6 +706,9 @@ const ART: Record<FlowerId, () => React.JSX.Element> = {
   poppy: Poppy,
   hydrangea: Hydrangea,
   aster: Aster,
+  poinsettia: Poinsettia,
+  holly: Holly,
+  pine: Pine,
 };
 
 export function FlowerHead({ id }: { id: FlowerId }) {
@@ -755,6 +895,39 @@ export function FlowerDefs() {
         <stop offset="0%" stopColor="#cf4575" />
         <stop offset="100%" stopColor="#f0a0bb" />
       </radialGradient>
+      <radialGradient id="poinsettia-bract" cx="0.5" cy="1" r="1">
+        <stop offset="0%" stopColor="#6e0a18" />
+        <stop offset="45%" stopColor="#b81c2e" />
+        <stop offset="100%" stopColor="#e3343f" />
+      </radialGradient>
+      <radialGradient id="poinsettia-bract-inner" cx="0.5" cy="1" r="1">
+        <stop offset="0%" stopColor="#7a0d1d" />
+        <stop offset="50%" stopColor="#d02838" />
+        <stop offset="100%" stopColor="#f2504f" />
+      </radialGradient>
+      <radialGradient id="poinsettia-leaf" cx="0.5" cy="1" r="1">
+        <stop offset="0%" stopColor="#1d4428" />
+        <stop offset="100%" stopColor="#3f7547" />
+      </radialGradient>
+      <radialGradient id="poinsettia-bud" cx="0.4" cy="0.35" r="0.75">
+        <stop offset="0%" stopColor="#e3dd6a" />
+        <stop offset="100%" stopColor="#7c9a2a" />
+      </radialGradient>
+      <radialGradient id="holly-leaf" cx="0.5" cy="1" r="1">
+        <stop offset="0%" stopColor="#123820" />
+        <stop offset="55%" stopColor="#2c6a3c" />
+        <stop offset="100%" stopColor="#4a8a52" />
+      </radialGradient>
+      {/* Glossy berries: a bright lit side turning to deep red. */}
+      <radialGradient id="holly-berry" cx="0.35" cy="0.32" r="0.8">
+        <stop offset="0%" stopColor="#ff6d6a" />
+        <stop offset="45%" stopColor="#d01826" />
+        <stop offset="100%" stopColor="#7a0711" />
+      </radialGradient>
+      <linearGradient id="pinecone" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#a56d37" />
+        <stop offset="100%" stopColor="#5a3417" />
+      </linearGradient>
       <radialGradient id="poppy-petal" cx="0.3" cy="1" r="1.1">
         <stop offset="0%" stopColor="#7d0f14" />
         <stop offset="45%" stopColor="#d3262b" />

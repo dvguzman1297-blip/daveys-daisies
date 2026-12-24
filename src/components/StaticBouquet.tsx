@@ -19,7 +19,7 @@ export function StaticBouquet({ flowers, vase }: { flowers: BouquetFlower[]; vas
       {/* A standalone export has no page around it, so it carries its own gradients and filters */}
       <FlowerDefs />
       <VaseDefs />
-      <VaseBack style={vase} />
+      <VaseBack style={vase} size={stems.length} />
       {foliage.map((leaf) => (
         <path
           key={`sprig-${leaf.key}`}
@@ -52,7 +52,7 @@ export function StaticBouquet({ flowers, vase }: { flowers: BouquetFlower[]; vas
           <FlowerHead id={s.flowerId} />
         </g>
       ))}
-      <VaseFront style={vase} />
+      <VaseFront style={vase} size={stems.length} />
     </>
   );
 }
