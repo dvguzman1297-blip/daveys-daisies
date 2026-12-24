@@ -2,7 +2,7 @@
 
 import { VASES } from "@/lib/catalog";
 import type { VaseStyle } from "@/types/bouquet";
-import { VaseFront } from "./VaseArt";
+import { VaseSwatch } from "./VaseArt";
 
 interface VasePickerProps {
   value: VaseStyle;
@@ -32,8 +32,9 @@ export function VasePicker({ value, onChange }: VasePickerProps) {
                 onChange={() => onChange(vase.id)}
                 className="sr-only"
               />
-              <svg viewBox="80 280 240 210" className="h-12 w-14" aria-hidden="true">
-                <VaseFront style={vase.id} />
+              {/* overflow-visible: tissue billows a few units above the box */}
+              <svg viewBox="80 280 240 210" className="h-12 w-14 overflow-visible" aria-hidden="true">
+                <VaseSwatch style={vase.id} />
               </svg>
               {vase.name}
             </label>
